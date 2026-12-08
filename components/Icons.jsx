@@ -16,7 +16,7 @@ export function BusLogo() {
 export function BusPicture() {
   return (
     <svg viewBox="0 0 320 170" role="img" aria-label="Autocarro londrino de dois andares">
-    <rect x="0" y="150" width="320" height="20" fill="rgba(0,0,0,.25)"/>
+    
     <rect x="20" y="20" width="270" height="120" rx="16" fill="#d21f2b"/><rect x="20" y="78" width="270" height="6" fill="#a8121c"/>
     <g fill="#cfe3ff"><rect x="34" y="32" width="44" height="34" rx="6"/><rect x="86" y="32" width="44" height="34" rx="6"/><rect x="138" y="32" width="44" height="34" rx="6"/><rect x="190" y="32" width="44" height="34" rx="6"/><rect x="242" y="32" width="36" height="34" rx="6"/>
     <rect x="34" y="92" width="44" height="30" rx="6"/><rect x="86" y="92" width="44" height="30" rx="6"/><rect x="138" y="92" width="44" height="30" rx="6"/><rect x="242" y="92" width="36" height="40" rx="6"/></g>
@@ -24,5 +24,35 @@ export function BusPicture() {
     <circle cx="80" cy="142" r="17" fill="#1b1b1b"/><circle cx="80" cy="142" r="7" fill="#999"/><circle cx="240" cy="142" r="17" fill="#1b1b1b"/><circle cx="240" cy="142" r="7" fill="#999"/>
     <rect x="22" y="22" width="266" height="8" rx="4" fill="rgba(255,255,255,.25)"/>
   </svg>
+  );
+}
+
+export function Sun() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  );
+}
+
+export function Moon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  );
+}
+
+export function Flame() {
+  return (
+    <svg className="ico" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="#ffcc33"><path d="M12 2s5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>
+  );
+}
+
+export function Bolt() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="#7c5cff"><path d="M13 2 3 14h8l-1 8 10-12h-8z"/></svg>
+  );
+}
+
+export function Arrow() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
   );
 }

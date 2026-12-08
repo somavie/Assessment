@@ -2,23 +2,36 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { correctText, norm, shuffle, speak } from "@/lib/utils";
-import { Speaker } from "./Icons";
+import { Ring, blip, confetti } from "@/lib/fx";
+import { Speaker, Arrow } from "./Icons";
 
 export default function Quiz({ title, questions, onBack, onAgain, onAnswer, onFinish }) {
   const [i, setI] = useState(0);
   const [ok, setOk] = useState(0);
+  const [combo, setCombo] = useState(0);
   const [wrong, setWrong] = useState([]);
   const [result, setResult] = useState(null); // null | {right, picked}
   const [finished, setFinished] = useState(false);
+  const [float, setFloat] = useState(null);
 
   const q = questions[i];
 
   const answer = (right, picked) => {
     if (result) return;
     setResult({ right, picked });
-    if (right) setOk((n) => n + 1);
-    else setWrong((w) => [...w, q]);
-    onAnswer(right);
+    blip(right);
+    if (right) {
+      const c = combo + 1;
+      const bonus = c >= 3 ? 5 : 0;
+      setCombo(c);
+      setOk((n) => n + 1);
+      setFloat({ k: Date.now(), txt: `+${10 + bonus} XP` });
+      onAnswer(true, bonus);
+    } else {
+      setCombo(0);
+      setWrong((w) => [...w, q]);
+      onAnswer(false, 0);
+    }
     const good = correctText(q);
     if (q.t === "type" || q.t === "order") speak(good);
   };
@@ -31,11 +44,29 @@ export default function Quiz({ title, questions, onBack, onAgain, onAnswer, onFi
       const pct = Math.round((ok / questions.length) * 100);
       onFinish(pct);
       setFinished(true);
+      if (pct >= 70) setTimeout(() => confetti(pct >= 90 ? 200 : 110), 200);
     }
   };
 
+  // Enter avança depois de responder
+  useEffect(() => {
+    if (!result) return;
+    const h = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        next();
+      }
+    };
+    const t = setTimeout(() => window.addEventListener("keydown", h), 50);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("keydown", h);
+    };
+  });
+
   if (finished) {
     const pct = Math.round((ok / questions.length) * 100);
+    const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
     const msg =
       pct >= 90
         ? "Excelente! Estás pronto para esta parte."
@@ -45,25 +76,35 @@ export default function Quiz({ title, questions, onBack, onAgain, onAnswer, onFi
     return (
       <section className="wrap panel">
         <div className="game end">
-          <p className="q">{title}</p>
-          <div className="score">{pct}%</div>
-          <p>{ok} certas em {questions.length}. {msg}</p>
+          <p className="gtop" style={{ justifyContent: "center" }}>{title}</p>
+          <div className="stars">
+            {[0, 1, 2].map((k) => (
+              <span key={k} className={k < stars ? "on" : ""} style={{ animationDelay: 300 + k * 200 + "ms" }}>
+                ⭐
+              </span>
+            ))}
+          </div>
+          <div className="ringwrap">
+            <Ring size={200} stroke={14} pct={pct} color={pct >= 70 ? "url(#g-ok)" : "url(#g-hot)"} />
+            <div className="score">{pct}%</div>
+          </div>
+          <p className="msg"><b style={{ color: "var(--ink)" }}>{ok} certas em {questions.length}.</b> {msg}</p>
           {wrong.length > 0 && (
             <div className="review">
-              <b>Para rever:</b>
-              <ul>
-                {wrong.map((w, k) => (
-                  <li key={k}>
-                    {w.q} → <b>{correctText(w)}</b>
-                  </li>
-                ))}
-              </ul>
+              <h4>Para rever</h4>
+              {wrong.map((w, k) => (
+                <div className="it" key={k}>
+                  {w.q} → <b>{correctText(w)}</b>
+                </div>
+              ))}
             </div>
           )}
-          <button className="go" onClick={onAgain}>Jogar de novo</button>{" "}
-          <button className="back" onClick={onBack} style={{ marginLeft: 8 }}>
-            Voltar ao percurso
-          </button>
+          <div className="end-acts">
+            <button className="go" onClick={onAgain}>Jogar de novo</button>
+            <button className="back" onClick={onBack} style={{ margin: 0, minHeight: 50 }}>
+              Voltar ao percurso
+            </button>
+          </div>
         </div>
       </section>
     );
@@ -75,25 +116,35 @@ export default function Quiz({ title, questions, onBack, onAgain, onAnswer, onFi
       <div className="game">
         <div className="gtop">
           <span>{title}</span>
+          {combo >= 2 && <span className="combo" key={combo}>🔥 Combo x{combo}{combo >= 3 ? " · +5 bónus" : ""}</span>}
           <span>{i + 1} / {questions.length}</span>
         </div>
-        <div className="gbar"><i style={{ width: (i / questions.length) * 100 + "%" }} /></div>
+        <div className="gbar"><i style={{ width: ((i + (result ? 1 : 0)) / questions.length) * 100 + "%" }} /></div>
+        {float && <span className="xp-float" key={float.k}>{float.txt}</span>}
 
-        {(q.t === "mc" || q.t === "listen") && (
-          <Choice key={i} q={q} result={result} onPick={(k) => answer(k === q.a, k)} />
-        )}
-        {q.t === "type" && <TypeIn key={i} q={q} locked={!!result} onCheck={answer} />}
-        {q.t === "order" && <Order key={i} q={q} locked={!!result} onCheck={answer} />}
+        <div className="qwrap" key={i}>
+          {(q.t === "mc" || q.t === "listen") && (
+            <Choice q={q} result={result} onPick={(k) => answer(k === q.a, k)} />
+          )}
+          {q.t === "type" && <TypeIn q={q} result={result} onCheck={answer} />}
+          {q.t === "order" && <Order q={q} result={result} onCheck={answer} />}
+        </div>
 
         {result && (
           <>
             <div className={"fb " + (result.right ? "ok" : "no")}>
-              {result.right ? "Certo! +10 XP" : "Ainda não. Resposta: " + correctText(q)}
-              <span>{q.e}</span>
+              <span className="ic">{result.right ? "✓" : "✕"}</span>
+              <div>
+                {result.right ? "Certo!" : "Ainda não. Resposta: " + correctText(q)}
+                <span>{q.e}</span>
+              </div>
             </div>
-            <button className="go" onClick={next} autoFocus>
-              {i + 1 < questions.length ? "Continuar" : "Ver resultado"}
-            </button>
+            <div className="actions">
+              <span className="kbd">Prime <kbd>Enter</kbd></span>
+              <button className="go" onClick={next}>
+                {i + 1 < questions.length ? "Continuar" : "Ver resultado"} <Arrow />
+              </button>
+            </div>
           </>
         )}
       </div>
@@ -108,13 +159,25 @@ function Choice({ q, result, onPick }) {
       return () => clearTimeout(t);
     }
   }, [q]);
+
+  // atalhos 1–4
+  useEffect(() => {
+    if (result) return;
+    const h = (e) => {
+      const n = parseInt(e.key, 10);
+      if (n >= 1 && n <= q.o.length) onPick(n - 1);
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [q, result, onPick]);
+
   return (
     <>
       {q.t === "listen" && (
-        <>
-          <button className="listen" onClick={() => speak(q.say)}><Speaker /> Ouvir</button>{" "}
-          <button className="listen" onClick={() => speak(q.say, 0.65)}>Ouvir devagar</button>
-        </>
+        <div>
+          <button className="listen" onClick={() => speak(q.say)}><Speaker /> Ouvir</button>
+          <button className="listen" onClick={() => speak(q.say, 0.65)}>🐢 Devagar</button>
+        </div>
       )}
       <p className="q">{q.q}</p>
       <div className="opts">
@@ -122,57 +185,67 @@ function Choice({ q, result, onPick }) {
           let cls = "opt";
           if (result && k === q.a) cls += " ok";
           else if (result && k === result.picked) cls += " no";
+          else if (result) cls += " dim";
           return (
             <button key={k} className={cls} onClick={() => onPick(k)} disabled={!!result}>
+              <span className="k">{k + 1}</span>
               {o}
             </button>
           );
         })}
       </div>
+      {!result && <p className="kbd" style={{ marginTop: 14 }}>Dica: usa as teclas <kbd>1</kbd>–<kbd>{q.o.length}</kbd></p>}
     </>
   );
 }
 
-function TypeIn({ q, locked, onCheck }) {
+function TypeIn({ q, result, onCheck }) {
   const [v, setV] = useState("");
   const ref = useRef(null);
   useEffect(() => ref.current?.focus(), []);
   const submit = (e) => {
     e.preventDefault();
-    if (locked || !norm(v)) return;
+    if (result || !norm(v)) return;
     const val = norm(v).replace(/\.$/, "");
     onCheck(q.a.some((a) => norm(a).replace(/\.$/, "") === val));
   };
   return (
     <>
       <p className="q">{q.q}</p>
-      <form onSubmit={submit}>
+      <form onSubmit={submit} style={{ marginTop: 18 }}>
         <input
           ref={ref}
-          className="inp"
+          className={"inp" + (result ? (result.right ? " ok" : " no") : "")}
           value={v}
           onChange={(e) => setV(e.target.value)}
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
-          placeholder="Escreve aqui"
-          disabled={locked}
+          placeholder="Escreve aqui e prime Enter"
+          disabled={!!result}
         />
-        {!locked && <button className="go" type="submit">Verificar</button>}
+        {!result && (
+          <div className="actions">
+            <span className="kbd">Prime <kbd>Enter</kbd></span>
+            <button className="go" type="submit" disabled={!norm(v)}>Verificar</button>
+          </div>
+        )}
       </form>
     </>
   );
 }
 
-function Order({ q, locked, onCheck }) {
+function Order({ q, result, onCheck }) {
   const words = useMemo(() => shuffle(q.w.split(" ").map((w, i) => ({ w, i }))), [q]);
   const [built, setBuilt] = useState([]);
   const used = new Set(built.map((x) => x.i));
+  const locked = !!result;
   return (
     <>
       <p className="q">Ordena as palavras</p>
-      <p className="qh">{q.q}</p>
-      <div className="built">
+      <p className="qh">🇵🇹 {q.q}</p>
+      <div className={"built" + (result ? (result.right ? " ok" : " no") : "")}>
+        {built.length === 0 && <span className="empty">Toca nas palavras abaixo…</span>}
         {built.map((x, k) => (
           <button
             key={x.i}
@@ -194,12 +267,18 @@ function Order({ q, locked, onCheck }) {
           ))}
       </div>
       {!locked && (
-        <button
-          className="go"
-          onClick={() => onCheck(norm(built.map((x) => x.w).join(" ")) === norm(q.w))}
-        >
-          Verificar
-        </button>
+        <div className="actions">
+          <button className="back" style={{ margin: 0 }} onClick={() => setBuilt([])} disabled={!built.length}>
+            Limpar
+          </button>
+          <button
+            className="go"
+            disabled={built.length !== words.length}
+            onClick={() => onCheck(norm(built.map((x) => x.w).join(" ")) === norm(q.w))}
+          >
+            Verificar
+          </button>
+        </div>
       )}
     </>
   );
