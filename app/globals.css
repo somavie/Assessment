@@ -1,0 +1,94 @@
+
+/* VOICE: friendly coach, energetic but clear; Portuguese explanations, English practice
+   IDEA: a London double-decker bus route — each module is a stop on the way to Exam 13
+   PICTURE: the route map itself with stops (modules) and the bus at your current stop
+   COLOUR and TYPE: bus red dominant, deep navy support, taxi yellow accent; Nunito rounded
+   LAYOUT: sticky score bar, route of stops, then lesson / game panels that replace the route */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1424);--ink:light-dark(#101828,#eef2fa);--mut:light-dark(#5b6577,#9aa6bd);--card:light-dark(#f4f6fa,#18213a);--line:light-dark(#dfe4ee,#2a3554);--red:#d21f2b;--navy:light-dark(#0b2a5b,#9cc0ff);--yel:#ffc21a;--ok:#11875d;--bad:#c62828}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,16px)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+.top{position:sticky;top:0;z-index:5;background:var(--red);color:#fff}
+.top .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:10px;flex-wrap:wrap}
+.brand{font-weight:900;font-size:20px;display:flex;align-items:center;gap:8px;background:none;color:#fff;padding:0}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:rgba(0,0,0,.22);border-radius:99px;padding:4px 12px;font-weight:800;font-size:15px;white-space:nowrap}
+.pill b{color:var(--yel)}
+
+
+.hero{background:var(--navy);color:light-dark(#fff,#0b1730)}
+.hero .wrap{padding-block:clamp(22px,4vw,40px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(30px,5vw,46px)}
+.hero p{margin:0 0 12px;max-width:52ch;opacity:.92}
+.bar{height:12px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yel);width:0;transition:width .5s}
+.hero small{display:block;margin-top:6px;font-weight:700}
+.big{background:var(--yel);color:#1a1300;font-weight:900;padding:12px 22px;font-size:18px;margin-top:14px}
+.bus svg{width:100%;height:auto;display:block}
+@media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.bus{max-width:340px}}
+
+
+.route{padding-block:28px 48px}
+.route h2{font-size:24px}
+.grp{font-weight:900;color:var(--red);margin:22px 0 10px;font-size:15px}
+.stops{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.stop{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;border:2px solid transparent}
+.stop.done{border-color:var(--ok)}
+.stop .n{display:flex;gap:10px;align-items:center}
+.stop .num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;font-weight:900;display:grid;place-items:center}
+.stop.done .num{background:var(--ok)}
+.stop h3{font-size:18px;margin:0}
+.stop p{margin:0;color:var(--mut);font-size:15px}
+.mini{height:8px;background:var(--line);border-radius:99px;overflow:hidden}.mini i{display:block;height:100%;background:var(--ok)}
+.acts{display:flex;gap:8px;margin-top:auto}
+.acts button{flex:1;font-weight:800}
+.b1{background:var(--navy);color:var(--bg)}
+.b2{background:var(--red);color:#fff}
+
+
+.panel{padding-block:24px 60px;max-width:760px}
+.back{background:var(--card);color:var(--ink);font-weight:800;padding:0 16px;margin-bottom:16px}
+.lesson{background:var(--card);border-radius:18px;padding:18px 20px;margin-bottom:14px}
+.lesson h3{font-size:20px;color:var(--red)}
+.lesson p{margin:.3em 0}
+.lesson table{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
+.lesson td,.lesson th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.ex{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+.ex div{flex:1}.ex em{display:block;color:var(--mut);font-style:normal;font-size:14px}
+.say{flex:none;width:44px;background:var(--navy);color:var(--bg);display:grid;place-items:center;padding:0}
+.tip{background:light-dark(#fff6d6,#3a3215);border-radius:12px;padding:8px 12px;margin-top:8px;font-size:15px}
+
+
+.game{background:var(--card);border-radius:22px;padding:clamp(16px,4vw,28px)}
+.gtop{display:flex;justify-content:space-between;gap:10px;font-weight:800;color:var(--mut);font-size:15px;margin-bottom:8px}
+.gbar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:18px}.gbar i{display:block;height:100%;background:var(--red);transition:width .3s}
+.q{font-size:clamp(20px,3.2vw,26px);font-weight:800;margin:0 0 6px;line-height:1.3}
+.qh{color:var(--mut);margin:0 0 14px;font-size:15px}
+.opts{display:grid;gap:10px}
+.opt{background:var(--bg);color:var(--ink);border:2px solid var(--line);text-align:left;padding:10px 16px;font-weight:700}
+.opt:hover{border-color:var(--navy)}
+.opt.ok{border-color:var(--ok);background:light-dark(#e3f6ee,#123a2b)}
+.opt.no{border-color:var(--bad);background:light-dark(#fde8e8,#3e1717)}
+.inp{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.pool,.built{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:8px;border-radius:14px}
+.built{border:2px dashed var(--line);margin-bottom:10px}
+.w{background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:0 14px;font-weight:800}
+.fb{margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:700}
+.fb.ok{background:light-dark(#e3f6ee,#123a2b);color:light-dark(#0b5e40,#8ee6bf)}
+.fb.no{background:light-dark(#fde8e8,#3e1717);color:light-dark(#8e1b1b,#ffb3b3)}
+.fb span{display:block;font-weight:600;color:var(--ink);margin-top:4px}
+.go{background:var(--red);color:#fff;font-weight:900;padding:0 26px;margin-top:16px;font-size:18px}
+.listen{background:var(--navy);color:var(--bg);font-weight:800;padding:0 18px;margin-bottom:14px}
+.passage{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:12px;max-height:220px;overflow:auto;border:1px solid var(--line)}
+.end{text-align:center}
+.end .score{font-size:clamp(48px,10vw,80px);font-weight:900;color:var(--red);line-height:1}
+.review{text-align:left;margin-top:16px;font-size:15px}
+.review li{margin-bottom:6px}
