@@ -5,6 +5,7 @@ import { MODULES, EXAM } from "@/data/modules";
 import { loadState, saveState, shuffle, speak } from "@/lib/utils";
 import { Ring, SvgDefs, confetti } from "@/lib/fx";
 import Quiz from "./Quiz";
+import { Pic, Gallery, findPic } from "./Pictures";
 import { Speaker, BusLogo, BusPicture, Sun, Moon, Flame, Bolt, Arrow } from "./Icons";
 
 const XP_PER_LEVEL = 150;
@@ -60,17 +61,14 @@ export default function Game() {
       questions = [];
       EXAM.forEach((k) => {
         const m = MODULES.find((x) => x.id === k);
-        shuffle(m.Q)
-          .slice(0, 5)
-          .forEach((q) => questions.push({ ...q, m: k }));
+        // no simulado, os recipientes vêm sobretudo com figuras
+        pickQs(m, 5, k === "cont" ? 3 : 2).forEach((q) => questions.push({ ...q, m: k }));
       });
       questions = shuffle(questions);
       title = "Simulado do Exame 13";
     } else {
       const m = MODULES.find((x) => x.id === id);
-      questions = shuffle(m.Q)
-        .slice(0, 10)
-        .map((q) => ({ ...q, m: id }));
+      questions = pickQs(m, 10, 5).map((q) => ({ ...q, m: id }));
       title = m.name;
     }
     go({ name: "play", id, title, questions, key: Date.now() });
@@ -205,6 +203,14 @@ export default function Game() {
       {toast && <div className="toast" key={toast.k}>{toast.msg}</div>}
     </>
   );
+}
+
+/* escolhe n perguntas, com pelo menos `pics` de figuras quando o módulo as tem */
+const isPic = (q) => q.img || q.t === "pic" || q.t === "picpick";
+function pickQs(m, n, pics) {
+  const withPic = shuffle(m.Q.filter(isPic)).slice(0, pics);
+  const rest = shuffle(m.Q.filter((q) => !withPic.includes(q))).slice(0, n - withPic.length);
+  return shuffle([...withPic, ...rest]);
 }
 
 /* número que conta até ao valor */
@@ -374,10 +380,17 @@ function Lesson({ module: m, onBack, onPlay }) {
         <h3>{l.h}</h3>
         {/* conteúdo estático das lições (HTML escrito por nós) */}
         <div dangerouslySetInnerHTML={{ __html: l.p }} />
+        {l.gal && (
+          <>
+            <h4 className="gal-h">🖼️ Identifica as figuras <span>toca em cada cartão</span></h4>
+            <Gallery keys={l.gal} onSay={(k) => speak(k)} />
+          </>
+        )}
         {l.ex && (
           <div className="exs">
             {l.ex.map(([en, pt]) => {
               const id = tab + en;
+              const pk = findPic(en);
               return (
                 <div
                   className={"ex" + (open[id] ? " open" : "")}
@@ -394,6 +407,7 @@ function Lesson({ module: m, onBack, onPlay }) {
                   >
                     <Speaker />
                   </button>
+                  {pk && <Pic k={pk} size={46} className="sm" />}
                   <div className="txt">
                     <span className="en">{en}</span>
                     <span className="pt">{pt}</span>

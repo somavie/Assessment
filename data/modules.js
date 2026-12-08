@@ -1,4 +1,5 @@
 /* Conteúdo das lições e perguntas */
+import { picQuestions, CONTAINERS, SCHOOL } from "@/components/Pictures";
 export const MODULES=[
 {id:'base',g:'Bases para falar e escrever',name:'Construir frases',sub:'Ordem da frase, verbo to be, artigos, perguntas',
 L:[
@@ -233,3 +234,30 @@ Q:[
 ];
 
 export const EXAM=['cont','modal','pron','read','listen'];
+
+/* ---- Imagens: galerias nas lições e perguntas de identificar figuras ---- */
+// gerador fixo (as opções ficam iguais no servidor e no browser)
+const seeded = (s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+const byId = (id) => MODULES.find((m) => m.id === id);
+
+byId('cont').L[0].gal = CONTAINERS;
+byId('read').L[0].gal = SCHOOL;
+byId('cont').Q.push(...picQuestions(CONTAINERS, seeded(13)));
+byId('read').Q.push(...picQuestions(SCHOOL, seeded(7)).filter((q) => q.t !== 'type'));
+
+// imagem de apoio em perguntas que já existiam
+const IMG = {
+  'Escreve em inglês: tigela (para sopa)': 'bowl',
+  'Escreve em inglês: garrafa': 'bottle',
+  'I play in the ___.': 'playground',
+  'I sit next to a ___.': 'boy',
+  'I color with my ___.': 'crayons',
+  'A computer has a ___.': 'computer',
+  'Plural de "box":': 'box',
+  'Plural de "child":': 'children',
+  'Plural de "person":': 'people',
+  'Plural de "knife":': 'knife',
+  'Plural de "tooth":': 'tooth',
+  'Plural de "city":': 'city',
+};
+MODULES.forEach((m) => m.Q.forEach((q) => { if (IMG[q.q]) q.img = IMG[q.q]; }));

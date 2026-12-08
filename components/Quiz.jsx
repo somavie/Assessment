@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { correctText, norm, shuffle, speak } from "@/lib/utils";
 import { Ring, blip, confetti } from "@/lib/fx";
 import { Speaker, Arrow } from "./Icons";
+import { Pic, PICS } from "./Pictures";
 
 export default function Quiz({ title, questions, onBack, onAgain, onAnswer, onFinish }) {
   const [i, setI] = useState(0);
@@ -94,6 +95,7 @@ export default function Quiz({ title, questions, onBack, onAgain, onAnswer, onFi
               <h4>Para rever</h4>
               {wrong.map((w, k) => (
                 <div className="it" key={k}>
+                  {(w.img || w.t === "picpick") && <Pic k={w.img || w.say} size={40} className="sm" />}
                   {w.q} → <b>{correctText(w)}</b>
                 </div>
               ))}
@@ -123,7 +125,7 @@ export default function Quiz({ title, questions, onBack, onAgain, onAnswer, onFi
         {float && <span className="xp-float" key={float.k}>{float.txt}</span>}
 
         <div className="qwrap" key={i}>
-          {(q.t === "mc" || q.t === "listen") && (
+          {["mc", "listen", "pic", "picpick"].includes(q.t) && (
             <Choice q={q} result={result} onPick={(k) => answer(k === q.a, k)} />
           )}
           {q.t === "type" && <TypeIn q={q} result={result} onCheck={answer} />}
@@ -154,25 +156,43 @@ export default function Quiz({ title, questions, onBack, onAgain, onAnswer, onFi
 
 function Choice({ q, result, onPick }) {
   useEffect(() => {
-    if (q.t === "listen") {
+    if (q.t === "listen" || q.t === "picpick") {
       const t = setTimeout(() => speak(q.say), 300);
       return () => clearTimeout(t);
     }
   }, [q]);
 
-  // atalhos 1–4
-  useEffect(() => {
-    if (result) return;
-    const h = (e) => {
-      const n = parseInt(e.key, 10);
-      if (n >= 1 && n <= q.o.length) onPick(n - 1);
-    };
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [q, result, onPick]);
+  // escolher a figura certa
+  if (q.t === "picpick") {
+    return (
+      <>
+        <button className="listen" onClick={() => speak(q.say)}><Speaker /> Ouvir</button>
+        <p className="q">{q.q}</p>
+        <div className="picopts">
+          {q.o.map((o, k) => {
+            let cls = "picopt";
+            if (result && k === q.a) cls += " ok";
+            else if (result && k === result.picked) cls += " no";
+            else if (result) cls += " dim";
+            return (
+              <button key={k} className={cls} onClick={() => onPick(k)} disabled={!!result} aria-label={"Opção " + (k + 1)}>
+                <span className="k">{k + 1}</span>
+                <Pic k={o} size={96} />
+                <small>{result ? o : " "}</small>
+              </button>
+            );
+          })}
+        </div>
+        <ShortcutHint n={q.o.length} result={result} onPick={onPick} />
+      </>
+    );
+  }
 
+  const optPics = q.t !== "pic" && q.o.every((o) => PICS[o]);
   return (
     <>
+      {q.img && <QImg k={q.img} />}
+
       {q.t === "listen" && (
         <div>
           <button className="listen" onClick={() => speak(q.say)}><Speaker /> Ouvir</button>
@@ -180,7 +200,7 @@ function Choice({ q, result, onPick }) {
         </div>
       )}
       <p className="q">{q.q}</p>
-      <div className="opts">
+      <div className={"opts" + (optPics ? " withpics" : "")}>
         {q.o.map((o, k) => {
           let cls = "opt";
           if (result && k === q.a) cls += " ok";
@@ -189,13 +209,38 @@ function Choice({ q, result, onPick }) {
           return (
             <button key={k} className={cls} onClick={() => onPick(k)} disabled={!!result}>
               <span className="k">{k + 1}</span>
+              {optPics && <Pic k={o} size={40} className="sm" />}
               {o}
             </button>
           );
         })}
       </div>
-      {!result && <p className="kbd" style={{ marginTop: 14 }}>Dica: usa as teclas <kbd>1</kbd>–<kbd>{q.o.length}</kbd></p>}
+      <ShortcutHint n={q.o.length} result={result} onPick={onPick} />
     </>
+  );
+}
+
+/* atalhos 1–4 + dica */
+function ShortcutHint({ n, result, onPick }) {
+  useEffect(() => {
+    if (result) return;
+    const h = (e) => {
+      const k = parseInt(e.key, 10);
+      if (k >= 1 && k <= n) onPick(k - 1);
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [n, result, onPick]);
+  if (result) return null;
+  return <p className="kbd" style={{ marginTop: 14 }}>Dica: usa as teclas <kbd>1</kbd>–<kbd>{n}</kbd></p>;
+}
+
+/* figura grande da pergunta (sem som, para não revelar a resposta) */
+function QImg({ k }) {
+  return (
+    <div className="qimg">
+      <Pic k={k} size={150} />
+    </div>
   );
 }
 
@@ -211,6 +256,7 @@ function TypeIn({ q, result, onCheck }) {
   };
   return (
     <>
+      {q.img && <QImg k={q.img} />}
       <p className="q">{q.q}</p>
       <form onSubmit={submit} style={{ marginTop: 18 }}>
         <input
