@@ -2,25 +2,39 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MODULES, EXAM } from "@/data/modules";
-import { loadState, saveState, shuffle, speak } from "@/lib/utils";
+import { loadState, saveState, shuffle, speak, qKey } from "@/lib/utils";
 import { Ring, SvgDefs, confetti } from "@/lib/fx";
 import Quiz from "./Quiz";
 import { Pic, Gallery, findPic } from "./Pictures";
+import { Conjugator, TownMap } from "./Tools";
 import { Speaker, BusLogo, BusPicture, Sun, Moon, Flame, Bolt, Arrow } from "./Icons";
 
 const XP_PER_LEVEL = 150;
+const DAY_GOAL = 100;
+const byId = (id) => MODULES.find((m) => m.id === id);
+const today = () => new Date().toISOString().slice(0, 10);
+const isExam = (id) => EXAM.includes(id);
+const score = (best, id) => Math.max(best[id] || 0, best[id + ":f"] || 0);
+
+const SECTIONS = [
+  { k: "A", t: "Vocabulário", d: "Containers: escrever o nome debaixo da figura e completar frases.", ids: ["cont"] },
+  { k: "B", t: "Gramática", d: "must / mustn't / have to / don't have to (35 frases) e pronomes (27 perguntas).", ids: ["modal", "pron"] },
+  { k: "C", t: "Reading e Listening", d: "A day at school (True/False, lacunas) e Missing a class (áudio).", ids: ["read", "listen"] },
+];
 
 export default function Game() {
-  const [state, setState] = useState({ xp: 0, streak: 0, best: {} });
+  const [state, setState] = useState({ xp: 0, streak: 0, best: {}, miss: {}, day: null });
   const [view, setView] = useState({ name: "map" });
   const [theme, setTheme] = useState("dark");
   const [toast, setToast] = useState(null);
   const [bump, setBump] = useState(0);
+  const [day, setDay] = useState(""); // data de hoje, lida só no browser
 
   useEffect(() => {
     // lê o progresso guardado só no browser (evita diferença com o HTML do servidor)
     const id = requestAnimationFrame(() => {
       setState(loadState());
+      setDay(today());
       const t = localStorage.getItem("eq13-theme");
       if (t) setTheme(t);
     });
@@ -54,24 +68,35 @@ export default function Game() {
     localStorage.setItem("eq13-theme", t);
   };
 
-  const startQuiz = (id) => {
+  const missList = Object.values(state.miss || {}).map((x) => x.q);
+
+  /* mode: train (10 aleatórias) · ficha (exercícios do EX13 por ordem) · exam (simulado) · errors · custom */
+  const startQuiz = (id, mode = "train", list) => {
     let questions;
     let title;
-    if (id === "exam") {
+    if (mode === "exam") {
       questions = [];
-      EXAM.forEach((k) => {
-        const m = MODULES.find((x) => x.id === k);
-        // no simulado, os recipientes vêm sobretudo com figuras
-        pickQs(m, 5, k === "cont" ? 3 : 2).forEach((q) => questions.push({ ...q, m: k }));
-      });
+      EXAM.forEach((k) => shuffle(byId(k).Q.filter((q) => q.x)).slice(0, 6).forEach((q) => questions.push(q)));
       questions = shuffle(questions);
       title = "Simulado do Exame 13";
+    } else if (mode === "errors") {
+      questions = shuffle(missList).slice(0, 15);
+      title = "Rever os meus erros";
+    } else if (mode === "custom") {
+      questions = list.map(({ _retry, ...q }) => q);
+      title = "Treino dos erros";
     } else {
-      const m = MODULES.find((x) => x.id === id);
-      questions = pickQs(m, 10, 5).map((q) => ({ ...q, m: id }));
-      title = m.name;
+      const m = byId(id);
+      if (mode === "ficha") {
+        questions = m.Q.filter((q) => q.x);
+        title = "Ficha EX13 · " + m.name;
+      } else {
+        questions = m.gen ? m.gen() : pickQs(m, 10, id === "cont" ? 3 : id === "read" ? 2 : 0);
+        title = m.name;
+      }
     }
-    go({ name: "play", id, title, questions, key: Date.now() });
+    if (!questions.length) return flash("Ainda não há perguntas aqui.");
+    go({ name: "play", id, mode, title, questions, key: Date.now() });
   };
 
   const level = Math.floor(state.xp / XP_PER_LEVEL) + 1;
@@ -83,11 +108,12 @@ export default function Game() {
     }
     prevLevel.current = level;
   }, [level, view.name]);
+
   const lvPct = ((state.xp % XP_PER_LEVEL) / XP_PER_LEVEL) * 100;
-  const total = Math.round(
-    MODULES.reduce((s, m) => s + Math.min(state.best[m.id] || 0, 100), 0) / MODULES.length
-  );
-  const doneCount = MODULES.filter((m) => (state.best[m.id] || 0) >= 80).length;
+  const examPct = Math.round(EXAM.reduce((s, id) => s + Math.min(score(state.best, id), 100), 0) / EXAM.length);
+  const doneCount = MODULES.filter((m) => score(state.best, m.id) >= 80).length;
+  const dayXp = day && state.day?.d === day ? state.day.xp : 0;
+  const nextUp = MODULES.find((m) => score(state.best, m.id) < 80) || MODULES[0];
 
   return (
     <>
@@ -97,7 +123,7 @@ export default function Game() {
 
       <header className="top">
         <div className="wrap">
-          <button className="brand" onClick={() => go({ name: "map" })} aria-label="Voltar ao mapa">
+          <button className="brand" onClick={() => go({ name: "map" })} aria-label="Voltar ao início">
             <span className="logo"><BusLogo /></span>
             <span className="name">English Quest</span>
           </button>
@@ -109,7 +135,7 @@ export default function Game() {
             <span className={"pill" + (bump ? " bump" : "")} key={"xp" + bump}>
               <Bolt /> <b>{state.xp}</b> <span className="lbl">XP</span>
             </span>
-            <span className={"pill fire" + (state.streak >= 3 ? " hot" : "")}>
+            <span className={"pill fire" + (state.streak >= 3 ? " hot" : "")} title="Respostas certas seguidas">
               <Flame /> <b>{state.streak}</b> <span className="lbl">seguidas</span>
             </span>
             <button className="icon-btn" onClick={toggleTheme} aria-label="Mudar tema">
@@ -124,55 +150,81 @@ export default function Game() {
           <section className="hero">
             <div className="wrap">
               <div>
-                <span className="eyebrow"><span className="dot" /> Unit 13 · Preparação para o exame</span>
+                <span className="eyebrow"><span className="dot" /> Inglês · Unit 13 · Assessment Prep</span>
                 <h1>
-                  Domina o inglês,<br />
-                  <span className="grad-text">paragem a paragem.</span>
+                  Aprende inglês<br />
+                  <span className="grad-text">e passa no Exame 13.</span>
                 </h1>
                 <p>
-                  Cada paragem do autocarro é um módulo. Primeiro as bases para falar e escrever
-                  bem, depois tudo o que sai na prova. Lê a lição, ouve a pronúncia e joga para
-                  ganhar XP.
+                  Cada paragem tem uma lição curta com áudio, um treino com ajudas e, nas do exame,
+                  a <b>Ficha EX13</b>: os mesmos exercícios da tua ficha, pela mesma ordem. Quando
+                  erras, a pergunta volta no fim da ronda e fica guardada para reveres.
                 </p>
                 <div className="cta-row">
-                  <button className="big" onClick={() => startQuiz("exam")}>
-                    Fazer o simulado <Arrow />
+                  <button className="big" onClick={() => go({ name: "learn", id: nextUp.id })}>
+                    Continuar: {nextUp.name} <Arrow />
                   </button>
-                  <button
-                    className="ghost"
-                    onClick={() => document.getElementById("rota")?.scrollIntoView({ behavior: "smooth" })}
-                  >
-                    Ver o percurso
-                  </button>
+                  <button className="ghost" onClick={() => startQuiz(null, "exam")}>Simulado do exame</button>
+                  {missList.length > 0 && (
+                    <button className="ghost warn" onClick={() => startQuiz(null, "errors")}>
+                      🔁 Rever os meus erros ({missList.length})
+                    </button>
+                  )}
                 </div>
                 <div className="kpis">
                   <div className="kpi"><b><Count to={doneCount} />/{MODULES.length}</b><span>módulos dominados</span></div>
-                  <div className="kpi"><b><Count to={state.xp} /></b><span>XP ganho</span></div>
-                  <div className="kpi"><b>{level}</b><span>nível atual</span></div>
+                  <div className="kpi"><b><Count to={state.xp} /></b><span>XP · nível {level}</span></div>
+                  <div className="kpi goal">
+                    <span className="gring">
+                      <Ring size={46} stroke={5} pct={(dayXp / DAY_GOAL) * 100} color={dayXp >= DAY_GOAL ? "url(#g-ok)" : "url(#g-hot)"} />
+                    </span>
+                    <div><b>{Math.min(dayXp, DAY_GOAL)}/{DAY_GOAL}</b><span>meta de hoje</span></div>
+                  </div>
                 </div>
               </div>
               <div className="stage">
                 <div className="ring-big">
-                  <Ring size={400} stroke={18} pct={total} />
+                  <Ring size={400} stroke={18} pct={examPct} />
                   <div className="pct">
-                    <b><Count to={total} />%</b>
-                    <span>do percurso</span>
+                    <b><Count to={examPct} />%</b>
+                    <span>pronto para o exame</span>
                   </div>
                 </div>
                 <div className="road"><div className="bus"><BusPicture /></div></div>
               </div>
             </div>
           </section>
+
+          <section className="wrap examinfo">
+            <h2>Como é o Exame 13</h2>
+            <div className="secgrid">
+              {SECTIONS.map((s) => {
+                const p = Math.round(s.ids.reduce((a, id) => a + Math.min(score(state.best, id), 100), 0) / s.ids.length);
+                return (
+                  <div className="seccard" key={s.k}>
+                    <span className="sk">{s.k}</span>
+                    <div>
+                      <h3>Section {s.k} · {s.t}</h3>
+                      <p>{s.d}</p>
+                      <div className="mini"><i style={{ width: p + "%" }} /></div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
           <RouteMap best={state.best} onLearn={(id) => go({ name: "learn", id })} onPlay={startQuiz} />
-          <footer>Feito para estudar · progresso guardado neste dispositivo</footer>
+          <footer>Feito para aprender inglês · o progresso fica guardado neste dispositivo</footer>
         </>
       )}
 
       {view.name === "learn" && (
         <Lesson
-          module={MODULES.find((m) => m.id === view.id)}
+          key={view.id}
+          module={byId(view.id)}
           onBack={() => go({ name: "map" })}
-          onPlay={() => startQuiz(view.id)}
+          onPlay={(mode) => startQuiz(view.id, mode)}
         />
       )}
 
@@ -180,23 +232,36 @@ export default function Game() {
         <Quiz
           key={view.key}
           title={view.title}
+          mode={view.mode}
           questions={view.questions}
           onBack={() => go({ name: "map" })}
-          onAgain={() => startQuiz(view.id)}
-          onAnswer={(right, bonus) => {
+          onAgain={() => (view.mode === "custom" ? startQuiz(view.id, "custom", view.questions) : startQuiz(view.id, view.mode))}
+          onPractice={(list) => startQuiz(view.id, "custom", list)}
+          onLearn={(id) => go({ name: "learn", id })}
+          onAnswer={(right, xp, q) => {
             if (right) setBump((b) => b + 1);
-            update((s) => ({
-              ...s,
-              xp: s.xp + (right ? 10 + bonus : 0),
-              streak: right ? s.streak + 1 : 0,
-            }));
+            update((s) => {
+              const miss = { ...(s.miss || {}) };
+              const k = qKey(q);
+              if (q.t !== "write") {
+                if (right) delete miss[k];
+                else {
+                  const { _retry, ...clean } = q;
+                  miss[k] = { q: clean, n: (miss[k]?.n || 0) + 1 };
+                }
+              }
+              const d = today();
+              const day = { d, xp: (s.day?.d === d ? s.day.xp : 0) + xp };
+              const before = s.day?.d === d ? s.day.xp : 0;
+              if (before < DAY_GOAL && day.xp >= DAY_GOAL) setTimeout(() => flash("🎯 Meta de hoje cumprida!"), 400);
+              return { ...s, xp: s.xp + xp, streak: right ? s.streak + 1 : 0, miss, day };
+            });
           }}
-          onFinish={(pct) =>
-            update((s) => ({
-              ...s,
-              best: { ...s.best, [view.id]: Math.max(s.best[view.id] || 0, pct) },
-            }))
-          }
+          onFinish={(pct) => {
+            if (!["train", "ficha"].includes(view.mode)) return;
+            const key = view.mode === "ficha" ? view.id + ":f" : view.id;
+            update((s) => ({ ...s, best: { ...s.best, [key]: Math.max(s.best[key] || 0, pct) } }));
+          }}
         />
       )}
 
@@ -224,8 +289,7 @@ function Count({ to }) {
     const tick = (t) => {
       const p = Math.min(1, (t - t0) / 900);
       const e = 1 - Math.pow(1 - p, 3);
-      const v = Math.round(start + (to - start) * e);
-      setN(v);
+      setN(Math.round(start + (to - start) * e));
       if (p < 1) id = requestAnimationFrame(tick);
       else from.current = to;
     };
@@ -239,7 +303,7 @@ function RouteMap({ best, onLearn, onPlay }) {
   const [filter, setFilter] = useState("all");
   const groups = [...new Set(MODULES.map((m) => m.g))];
   const show = (m) => {
-    const b = best[m.id] || 0;
+    const b = score(best, m.id);
     if (filter === "todo") return b < 80;
     if (filter === "done") return b >= 80;
     return true;
@@ -252,7 +316,7 @@ function RouteMap({ best, onLearn, onPlay }) {
     const y = (e.clientY - r.top) / r.height;
     el.style.setProperty("--mx", x * 100 + "%");
     el.style.setProperty("--my", y * 100 + "%");
-    el.style.transform = `perspective(800px) rotateX(${(0.5 - y) * 6}deg) rotateY(${(x - 0.5) * 8}deg) translateY(-4px)`;
+    el.style.transform = `perspective(800px) rotateX(${(0.5 - y) * 5}deg) rotateY(${(x - 0.5) * 6}deg) translateY(-4px)`;
   };
   const untilt = (e) => (e.currentTarget.style.transform = "");
 
@@ -261,14 +325,8 @@ function RouteMap({ best, onLearn, onPlay }) {
       <div className="sec-h">
         <h2>Paragens do percurso</h2>
         <div className="filters" role="tablist">
-          {[
-            ["all", "Todos"],
-            ["todo", "Por fazer"],
-            ["done", "Dominados"],
-          ].map(([k, l]) => (
-            <button key={k} className={filter === k ? "on" : ""} onClick={() => setFilter(k)}>
-              {l}
-            </button>
+          {[["all", "Todos"], ["todo", "Por fazer"], ["done", "Dominados"]].map(([k, l]) => (
+            <button key={k} className={filter === k ? "on" : ""} onClick={() => setFilter(k)}>{l}</button>
           ))}
         </div>
       </div>
@@ -280,14 +338,15 @@ function RouteMap({ best, onLearn, onPlay }) {
             <div className="grp">{g}</div>
             <div className="stops">
               {list.map((m, idx) => {
-                const b = best[m.id] || 0;
+                const b = score(best, m.id);
                 const n = MODULES.indexOf(m) + 1;
                 const done = b >= 80;
+                const fichaN = m.Q.filter((q) => q.x).length;
                 return (
                   <div
                     key={m.id}
-                    className={"stop" + (done ? " done" : "")}
-                    style={{ animationDelay: idx * 70 + "ms" }}
+                    className={"stop" + (done ? " done" : "") + (isExam(m.id) ? " exam" : "")}
+                    style={{ animationDelay: idx * 60 + "ms" }}
                     onMouseMove={tilt}
                     onMouseLeave={untilt}
                   >
@@ -302,8 +361,13 @@ function RouteMap({ best, onLearn, onPlay }) {
                     <p>{m.sub}</p>
                     <div className="acts">
                       <button className="b1" onClick={() => onLearn(m.id)}>Aprender</button>
-                      <button className="b2" onClick={() => onPlay(m.id)}>Jogar</button>
+                      <button className="b2" onClick={() => onPlay(m.id, "train")}>Treinar</button>
                     </div>
+                    {fichaN > 0 && (
+                      <button className="b3" onClick={() => onPlay(m.id, "ficha")}>
+                        📝 Ficha EX13 · {fichaN} exercícios{best[m.id + ":f"] ? ` · ${best[m.id + ":f"]}%` : ""}
+                      </button>
+                    )}
                   </div>
                 );
               })}
@@ -321,6 +385,7 @@ function Lesson({ module: m, onBack, onPlay }) {
   const [open, setOpen] = useState({});
   const [talking, setTalking] = useState(null);
   const l = m.L[tab];
+  const fichaN = m.Q.filter((q) => q.x).length;
 
   const pick = (k) => {
     setTab(k);
@@ -347,17 +412,18 @@ function Lesson({ module: m, onBack, onPlay }) {
         </div>
       </div>
 
+      {m.tool === "conj" && <Conjugator />}
+
       {m.P && (
         <>
           <button className="listen" onClick={() => speak(m.P)}>
-            <Speaker /> Ouvir o texto completo
+            <Speaker /> Ouvir o {m.id === "listen" ? "diálogo" : "texto"} completo
           </button>
-          <button className="listen" onClick={() => speak(m.P, 0.65)}>Devagar</button>
+          <button className="listen" onClick={() => speak(m.P, 0.65)}>🐢 Devagar</button>
+          <button className="listen ghosty" onClick={() => window.speechSynthesis?.cancel()}>■ Parar</button>
           <div className="passage">
             {m.P.split(/(?<=[.?!])\s+/).map((s, k) => (
-              <span key={k} onClick={() => speak(s)} title="Clica para ouvir esta frase">
-                {s}{" "}
-              </span>
+              <span key={k} onClick={() => speak(s)} title="Clica para ouvir esta frase">{s} </span>
             ))}
           </div>
         </>
@@ -365,11 +431,7 @@ function Lesson({ module: m, onBack, onPlay }) {
 
       <div className="tabs">
         {m.L.map((x, k) => (
-          <button
-            key={x.h}
-            className={(k === tab ? "on " : "") + (seen.has(k) ? "seen" : "")}
-            onClick={() => pick(k)}
-          >
+          <button key={x.h} className={(k === tab ? "on " : "") + (seen.has(k) ? "seen" : "")} onClick={() => pick(k)}>
             {seen.has(k) && k !== tab ? "✓ " : ""}
             {x.h}
           </button>
@@ -379,7 +441,8 @@ function Lesson({ module: m, onBack, onPlay }) {
       <div className="lesson" key={tab}>
         <h3>{l.h}</h3>
         {/* conteúdo estático das lições (HTML escrito por nós) */}
-        <div dangerouslySetInnerHTML={{ __html: l.p }} />
+        <div className="lp" dangerouslySetInnerHTML={{ __html: l.p }} />
+        {l.map && <TownMap />}
         {l.gal && (
           <>
             <h4 className="gal-h">🖼️ Identifica as figuras <span>toca em cada cartão</span></h4>
@@ -392,11 +455,7 @@ function Lesson({ module: m, onBack, onPlay }) {
               const id = tab + en;
               const pk = findPic(en);
               return (
-                <div
-                  className={"ex" + (open[id] ? " open" : "")}
-                  key={en}
-                  onClick={() => setOpen((o) => ({ ...o, [id]: !o[id] }))}
-                >
+                <div className={"ex" + (open[id] ? " open" : "")} key={en} onClick={() => setOpen((o) => ({ ...o, [id]: !o[id] }))}>
                   <button
                     className={"say" + (talking === id ? " on" : "")}
                     aria-label="Ouvir"
@@ -428,7 +487,10 @@ function Lesson({ module: m, onBack, onPlay }) {
         {tab < m.L.length - 1 ? (
           <button className="go" onClick={() => pick(tab + 1)}>Próximo <Arrow /></button>
         ) : (
-          <button className="go" onClick={onPlay}>Jogar este módulo <Arrow /></button>
+          <span className="btns">
+            {fichaN > 0 && <button className="back" style={{ margin: 0, minHeight: 50 }} onClick={() => onPlay("ficha")}>📝 Ficha EX13</button>}
+            <button className="go" onClick={() => onPlay("train")}>Treinar agora <Arrow /></button>
+          </span>
         )}
       </div>
     </section>

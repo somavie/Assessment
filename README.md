@@ -1,6 +1,6 @@
 # English Quest · Unit 13
 
-Jogo em Next.js para estudar inglês: lições de base (frases, substantivos, adjetivos, presente e passado) e preparação para o Exame da Unit 13 (containers, must/have to, pronomes, reading e listening), com áudio, XP e um simulado final.
+Jogo em Next.js para estudar inglês: lições de base (frases, substantivos, adjetivos, presente e passado) e preparação completa para o Exame da Unit 13 (ficha EX13), gramática essencial (there is/are, pronomes, present e past simple/continuous, 100 verbos com conjugador), give directions com mapa e debates/escrita de opinião. Com áudio, ajudas, revisão de erros, XP e simulado.
 
 ## Correr localmente
 
@@ -13,19 +13,26 @@ Abre http://localhost:3000
 
 ## Estrutura
 
-- `data/modules.js` — todas as lições e perguntas (é aqui que se acrescenta conteúdo)
-- `components/Game.jsx` — mapa do percurso, lições e pontuação
-- `components/Quiz.jsx` — o jogo (escolha múltipla, escrever, ordenar palavras, ouvir)
-- `lib/utils.js` — voz (Web Speech API), progresso no localStorage, utilitários
+- `data/modules.js` — módulos do Exame 13 (seguem a ficha EX13 exercício a exercício; `x: true` = exercício da ficha) e bases
+- `data/more.js` — There is/are, pronomes, present/past continuous, verbos no passado, conjugador, give directions, debates
+- `data/verbs.js` — 100 verbos e regras de conjugação (6 tempos), gerador de exercícios
+- `components/Game.jsx` — início, percurso, lições
+- `components/Quiz.jsx` — o jogo: lacunas, escolha, ordenar, ouvir, escrita guiada, ajudas, revisão de erros
+- `components/Tools.jsx` — conjugador e mapa da cidade
+- `lib/utils.js` — corretor tolerante (apóstrofos, contrações, ortografia), voz, progresso
 
-## Tipos de pergunta em `data/modules.js`
+## Tipos de pergunta
 
 ```js
 { t: "mc", q: "I ___ a student.", o: ["am", "is", "are"], a: 0, e: "I + am." }
 { t: "type", q: "Passado de \"go\":", a: ["went"], e: "Irregular." }
-{ t: "order", q: "Eu trabalho em Luanda.", w: "I work in Luanda", e: "..." }
+{ t: "gap", q: "You ___ pay but you ___ eat everything.", a: [["have to", "must"], ["don't have to"]], bank: [...], e: "..." }
+{ t: "order", q: "Eu trabalho em Luanda.", w: "I work in Luanda", e: "..." }   // ou c: ["blocos", "de palavras"]
 { t: "listen", say: "a jar of honey", q: "Ouve e escolhe:", o: [...], a: 0, e: "..." }
+{ t: "write", q: "Tema", min: 40, need: [{ l: "usa because", r: "because" }], starters: [...], model: "..." }
 ```
+
+Opcionais: `ev` (frase do texto que prova a resposta), `pre` (frase errada para corrigir), `any` (lacunas por qualquer ordem), `map` (mostra o mapa), `img`.
 
 ## Deploy
 

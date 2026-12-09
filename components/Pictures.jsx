@@ -233,6 +233,8 @@ const KEYS = Object.keys(PICS).sort((a, b) => b.length - a.length);
 export function findPic(text) {
   const t = " " + text.toLowerCase().replace(/[^a-z ]/g, " ") + " ";
   for (const k of KEYS) {
+    // "can" só é a lata quando é um nome ("a can of", "cans"), não o verbo
+    if (k === "can" && !/ (a|the) can |cans /.test(t)) continue;
     if (t.includes(" " + k + " ") || t.includes(" " + k + "s ")) return k;
   }
   return null;
