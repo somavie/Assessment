@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MODULES, EXAM } from "@/data/modules";
+import { MODULES, EXAM, UNITS } from "@/data/modules";
 import { loadState, saveState, shuffle, speak, qKey } from "@/lib/utils";
 import { Ring, SvgDefs, confetti } from "@/lib/fx";
 import Quiz from "./Quiz";
@@ -76,9 +76,11 @@ export default function Game() {
     let title;
     if (mode === "exam") {
       questions = [];
-      EXAM.forEach((k) => shuffle(byId(k).Q.filter((q) => q.x)).slice(0, 6).forEach((q) => questions.push(q)));
+      const unit = id || 13;
+      const per = Math.ceil(30 / UNITS[unit].length);
+      UNITS[unit].forEach((k) => shuffle(byId(k).Q.filter((q) => q.x)).slice(0, per).forEach((q) => questions.push(q)));
       questions = shuffle(questions);
-      title = "Simulado do Exame 13";
+      title = "Simulado da Unit " + unit;
     } else if (mode === "errors") {
       questions = shuffle(missList).slice(0, 15);
       title = "Rever os meus erros";
@@ -89,7 +91,7 @@ export default function Game() {
       const m = byId(id);
       if (mode === "ficha") {
         questions = m.Q.filter((q) => q.x);
-        title = "Ficha EX13 · " + m.name;
+        title = "Ficha Unit " + m.unit + " · " + m.name;
       } else {
         questions = m.gen ? m.gen() : pickQs(m, 10, id === "cont" ? 3 : id === "read" ? 2 : 0);
         title = m.name;
@@ -150,21 +152,21 @@ export default function Game() {
           <section className="hero">
             <div className="wrap">
               <div>
-                <span className="eyebrow"><span className="dot" /> Inglês · Unit 13 · Assessment Prep</span>
+                <span className="eyebrow"><span className="dot" /> Inglês · Units 11, 12 e 13 · Assessment Prep</span>
                 <h1>
                   Aprende inglês<br />
-                  <span className="grad-text">e passa no Exame 13.</span>
+                  <span className="grad-text">e passa nos exames.</span>
                 </h1>
                 <p>
                   Cada paragem tem uma lição curta com áudio, um treino com ajudas e, nas do exame,
-                  a <b>Ficha EX13</b>: os mesmos exercícios da tua ficha, pela mesma ordem. Quando
+                  a <b>Ficha</b> da Unit 11, 12 ou 13: os mesmos exercícios das tuas fichas, pela mesma ordem. Quando
                   erras, a pergunta volta no fim da ronda e fica guardada para reveres.
                 </p>
                 <div className="cta-row">
                   <button className="big" onClick={() => go({ name: "learn", id: nextUp.id })}>
                     Continuar: {nextUp.name} <Arrow />
                   </button>
-                  <button className="ghost" onClick={() => startQuiz(null, "exam")}>Simulado do exame</button>
+                  <button className="ghost" onClick={() => startQuiz(13, "exam")}>Simulado Unit 13</button>
                   {missList.length > 0 && (
                     <button className="ghost warn" onClick={() => startQuiz(null, "errors")}>
                       🔁 Rever os meus erros ({missList.length})
@@ -299,6 +301,14 @@ function Count({ to }) {
   return n;
 }
 
+/* o primeiro grupo de cada unidade mostra o botão do simulado */
+function firstOfUnit(g) {
+  const first = MODULES.find((m) => m.g === g);
+  if (!first?.unit) return null;
+  const firstGroup = MODULES.find((m) => m.unit === first.unit).g;
+  return firstGroup === g ? first.unit : null;
+}
+
 function RouteMap({ best, onLearn, onPlay }) {
   const [filter, setFilter] = useState("all");
   const groups = [...new Set(MODULES.map((m) => m.g))];
@@ -335,7 +345,12 @@ function RouteMap({ best, onLearn, onPlay }) {
         if (!list.length) return null;
         return (
           <div key={g + filter}>
-            <div className="grp">{g}</div>
+            <div className="grp">
+              {g}
+              {firstOfUnit(g) && (
+                <button className="simb" onClick={() => onPlay(firstOfUnit(g), "exam")}>Simulado Unit {firstOfUnit(g)}</button>
+              )}
+            </div>
             <div className="stops">
               {list.map((m, idx) => {
                 const b = score(best, m.id);
@@ -365,7 +380,7 @@ function RouteMap({ best, onLearn, onPlay }) {
                     </div>
                     {fichaN > 0 && (
                       <button className="b3" onClick={() => onPlay(m.id, "ficha")}>
-                        📝 Ficha EX13 · {fichaN} exercícios{best[m.id + ":f"] ? ` · ${best[m.id + ":f"]}%` : ""}
+                        📝 Ficha Unit {m.unit} · {fichaN} exercícios{best[m.id + ":f"] ? ` · ${best[m.id + ":f"]}%` : ""}
                       </button>
                     )}
                   </div>
@@ -488,7 +503,7 @@ function Lesson({ module: m, onBack, onPlay }) {
           <button className="go" onClick={() => pick(tab + 1)}>Próximo <Arrow /></button>
         ) : (
           <span className="btns">
-            {fichaN > 0 && <button className="back" style={{ margin: 0, minHeight: 50 }} onClick={() => onPlay("ficha")}>📝 Ficha EX13</button>}
+            {fichaN > 0 && <button className="back" style={{ margin: 0, minHeight: 50 }} onClick={() => onPlay("ficha")}>📝 Ficha Unit {m.unit}</button>}
             <button className="go" onClick={() => onPlay("train")}>Treinar agora <Arrow /></button>
           </span>
         )}

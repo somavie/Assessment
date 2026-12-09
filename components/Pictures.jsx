@@ -208,9 +208,40 @@ export const PICS = {
   football: { pt: "futebol", e: "⚽" },
   fire: { pt: "fogo", e: "🔥" },
   hospital: { pt: "hospital", e: "🏥" },
+  // Unit 11: comida
+  tomatoes: { pt: "tomates", e: "🍅" },
+  oranges: { pt: "laranjas", e: "🍊" },
+  carrots: { pt: "cenouras", e: "🥕" },
+  eggplant: { pt: "beringela", e: "🍆" },
+  cereal: { pt: "cereais", e: "🥣" },
+  grapes: { pt: "uvas", e: "🍇" },
+  chicken: { pt: "frango", e: "🍗" },
+  cabbage: { pt: "couve", e: "🥬" },
+  eggs: { pt: "ovos", e: "🥚" },
+  pie: { pt: "tarte", e: "🥧" },
+  "orange juice": { pt: "sumo de laranja", e: "🧃" },
+  pizza: { pt: "piza", e: "🍕" },
+  melon: { pt: "melão", e: "🍈" },
+  cheese: { pt: "queijo", e: "🧀" },
+  // Unit 12: roupa
+  hat: { pt: "chapéu", e: "🎩" },
+  shirt: { pt: "camisa", e: "👔" },
+  jeans: { pt: "calças de ganga", e: "👖" },
+  trainers: { pt: "ténis", e: "👟" },
+  "T-shirt": { pt: "t-shirt", e: "👕" },
+  coat: { pt: "casaco comprido", e: "🧥" },
+  top: { pt: "blusa / top", e: "👚" },
+  dress: { pt: "vestido", e: "👗" },
+  scarf: { pt: "cachecol", e: "🧣" },
+  gloves: { pt: "luvas", e: "🧤" },
+  socks: { pt: "meias", e: "🧦" },
+  cap: { pt: "boné", e: "🧢" },
+  boots: { pt: "botas", e: "👢" },
 };
 
 export const CONTAINERS = ["bottle", "jar", "can", "tin", "packet", "jug", "carton", "box", "tube", "tub", "bowl"];
+export const FOOD = ["tomatoes", "oranges", "carrots", "eggplant", "cereal", "grapes", "chicken", "cabbage", "eggs", "pie", "orange juice", "pizza", "melon", "cheese", "honey", "milk", "butter", "ice cream", "soup", "fish", "banana"];
+export const CLOTHES = ["hat", "shirt", "jeans", "trainers", "T-shirt", "coat", "top", "dress", "scarf", "gloves", "socks", "cap", "boots"];
 export const SCHOOL = ["book", "pencil", "ruler", "crayons", "school bag", "lunch box", "desk", "chair", "white board", "marker", "computer", "keyboard", "slide", "library"];
 
 export function Pic({ k, size = 64, className = "" }) {

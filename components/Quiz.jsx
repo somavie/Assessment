@@ -102,7 +102,7 @@ export default function Quiz({ title, mode, questions, onBack, onAgain, onAnswer
 
         {q.sec && (
           <div className={"secbar" + (firstOfSec ? " new" : "")} key={"s" + q.sec}>
-            <span className="chip">EX13 · {q.sec}</span>
+            <span className="chip">{q.u ? "Unit " + q.u : "Ficha"} · {q.sec}</span>
             <span className="ins">{q.ins}</span>
           </div>
         )}
@@ -483,7 +483,8 @@ function Order({ q, result, onCheck, onHint }) {
 
   const add = (x) => {
     speak(x.w.replace(/[.?!]$/, ""), 1);
-    setBuilt([...built, x]);
+    // forma funcional: toques rápidos seguidos não se perdem
+    setBuilt((b) => (b.some((y) => y.i === x.i) ? b : [...b, x]));
   };
 
   // ajuda: mantém o início certo e coloca a próxima palavra
@@ -504,7 +505,7 @@ function Order({ q, result, onCheck, onHint }) {
       <div className={"built" + (result ? (result.right ? " ok" : " no") : "")}>
         {built.length === 0 && <span className="empty">Toca nas palavras abaixo pela ordem certa…</span>}
         {built.map((x, k) => (
-          <button key={x.i} className="w" disabled={locked} onClick={() => setBuilt(built.filter((_, j) => j !== k))}>
+          <button key={x.i} className="w" disabled={locked} onClick={() => setBuilt((b) => b.filter((y) => y.i !== x.i))}>
             {x.w}
           </button>
         ))}

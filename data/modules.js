@@ -3,6 +3,7 @@
    Perguntas com x:true são da ficha (modo "Ficha"); as restantes são treino extra. */
 import { picQuestions, CONTAINERS, SCHOOL, PICS } from "@/components/Pictures";
 import { MORE_MODULES } from "./more";
+import { UNIT_MODULES } from "./units";
 
 // marca perguntas como exercício da ficha, com a secção e a instrução original
 const X = (sec, ins, items) => items.map((q) => ({ ...q, x: true, sec, ins }));
@@ -222,11 +223,13 @@ Q:[
 {t:'mc',q:'Qual está correta?',o:['Is hot today.','It is hot today.','Hot is today.'],a:1,e:'O sujeito "it" é obrigatório.'},
 {t:'mc',q:'Como pedes para repetir?',o:['Repeat you, please?','Could you repeat that, please?','You can repeat?'],a:1,e:'Forma educada: Could you…, please?'}
 ]},
-{id:'nouns',g:'Gramática essencial',name:'Substantivos',sub:'Plurais, contáveis e incontáveis, possessivo \'s',
+{id:'nouns',g:'Gramática essencial',name:'Substantivos (nouns)',sub:'Tipos, plurais, contáveis/incontáveis, compostos, género, \'s',
 L:[
 {h:'Plural regular',p:'<table><tr><th>Regra</th><th>Exemplo</th></tr><tr><td>Normal: + s</td><td>car → cars, book → books</td></tr><tr><td>-s, -sh, -ch, -x, -o: + es</td><td>bus → buses, box → boxes, watch → watches, potato → potatoes</td></tr><tr><td>consoante + y: -y → ies</td><td>city → cities, baby → babies</td></tr><tr><td>vogal + y: + s</td><td>day → days, boy → boys</td></tr><tr><td>-f / -fe: → ves</td><td>knife → knives, wife → wives</td></tr></table>',ex:[['two boxes','duas caixas'],['three cities','três cidades']]},
 {h:'Plural irregular (decorar)',p:'<table><tr><td>man → men</td><td>woman → women</td></tr><tr><td>child → children</td><td>person → people</td></tr><tr><td>foot → feet</td><td>tooth → teeth</td></tr><tr><td>mouse → mice</td><td>fish → fish</td></tr></table>',ex:[['There are many people here.','Há muitas pessoas aqui.'],['I have two children.','Tenho dois filhos.']]},
 {h:'Contáveis e incontáveis',p:'Incontáveis não têm plural nem "a/an": <b>water, milk, money, bread, rice, information, advice, homework, music</b>. Para contar, usa um recipiente ou medida: <b>a bottle of water, a carton of milk, a piece of advice</b>. Com contáveis: <b>many / a few</b>. Com incontáveis: <b>much / a little</b>. <b>some / a lot of</b> servem para os dois.',ex:[['How much money do you have?','Quanto dinheiro tens?'],['How many bottles do we need?','Quantas garrafas precisamos?'],['Can I have a glass of water?','Pode dar-me um copo de água?']]},
+{h:'Tipos de nomes',p:'<table><tr><th>Tipo</th><th>Exemplos</th></tr><tr><td><b>Comum</b> (letra minúscula)</td><td>city, teacher, dog</td></tr><tr><td><b>Próprio</b> (maiúscula)</td><td>Luanda, Diana, Monday, January, English, Angola</td></tr><tr><td><b>Concreto</b> (vê-se, toca-se)</td><td>table, apple, water</td></tr><tr><td><b>Abstrato</b> (ideias, sentimentos)</td><td>love, freedom, happiness, idea</td></tr><tr><td><b>Coletivo</b> (grupo)</td><td>family, team, class, people</td></tr><tr><td><b>Composto</b> (2 palavras)</td><td>bus stop, toothpaste, classroom, mobile phone</td></tr></table>Em inglês os dias, meses, línguas e nacionalidades levam sempre maiúscula.',ex:[['I study English on Mondays.','Estudo inglês às segundas.'],['My family is big.','A minha família é grande.'],['Freedom is important.','A liberdade é importante. (sem the)']],t:'Nomes abstratos e gerais não levam the: \"Love is beautiful\", \"Life is hard\".'},
+{h:'Nomes compostos e masculino/feminino',p:'Num nome composto a <b>primeira palavra descreve a segunda</b> e só a segunda vai para o plural: a bus stop → two bus stops; a toothbrush → toothbrushes. Quase todos os nomes servem para os dois géneros (teacher, doctor, student), mas alguns mudam:<table><tr><td>man / woman</td><td>boy / girl</td><td>father / mother</td></tr><tr><td>husband / wife</td><td>son / daughter</td><td>brother / sister</td></tr><tr><td>uncle / aunt</td><td>king / queen</td><td>waiter / waitress</td></tr><tr><td>actor / actress</td><td>prince / princess</td><td>nephew / niece</td></tr></table>',ex:[['a school bag → two school bags','mochila → duas mochilas'],['a coffee cup = uma chávena de café','coffee descreve cup'],['My aunt is a doctor.','A minha tia é médica.']]},
 {h:'Possessivo \'s',p:'Para dizer "de alguém" usa-se <b>nome + \'s</b>. Plural terminado em s: só o apóstrofo.',ex:[['my sister\'s car','o carro da minha irmã'],['your father\'s idea','a ideia do teu pai'],['the students\' books','os livros dos alunos']]}
 ],
 Q:[
@@ -242,7 +245,20 @@ Q:[
 {t:'mc',q:'Qual está correta?',o:['I need an advice.','I need some advice.','I need advices.'],a:1,e:'advice é incontável.'},
 {t:'mc',q:'The car of my sister → em inglês natural:',o:['my sister car','my sister\'s car','my sisters car\''],a:1,e:'nome + \'s.'},
 {t:'mc',q:'Can I have ___ of milk?',o:['a carton','a milk','an milk'],a:0,e:'Incontável: usa um recipiente.'},
-{t:'mc',q:'There are three ___ in the office.',o:['womans','women','woman'],a:1,e:'woman → women.'}
+{t:'mc',q:'There are three ___ in the office.',o:['womans','women','woman'],a:1,e:'woman → women.'},
+{t:'type',q:'Plural de "bus":',a:['buses'],e:'-s → + es.'},
+{t:'type',q:'Plural de "potato":',a:['potatoes'],e:'-o → + es.'},
+{t:'type',q:'Plural de "woman":',a:['women'],e:'Irregular.'},
+{t:'type',q:'Plural de "foot":',a:['feet'],e:'Irregular.'},
+{t:'type',q:'Plural de "mouse":',a:['mice'],e:'Irregular.'},
+{t:'type',q:'Plural de "bus stop":',a:['bus stops'],e:'Só a última palavra vai para o plural.'},
+{t:'type',q:'Feminino de "uncle":',a:['aunt'],e:'uncle / aunt.'},
+{t:'type',q:'Feminino de "waiter":',a:['waitress'],e:'waiter / waitress.'},
+{t:'mc',q:'Qual está correta?',o:['I study english on monday.','I study English on Monday.','I study English on monday.'],a:1,e:'Línguas e dias com maiúscula.'},
+{t:'mc',q:'___ is important. (A liberdade)',o:['The freedom','Freedom','A freedom'],a:1,e:'Nome abstrato em geral: sem the.'},
+{t:'mc',q:'I need some ___. (conselhos)',o:['advices','advice','an advice'],a:1,e:'advice é incontável.'},
+{t:'mc',q:'My ___ is very big. We are eight. (família)',o:['family','familys','families'],a:0,e:'family (coletivo, singular).'},
+{t:'order',q:'O telemóvel da minha irmã é novo.',w:'My sister\'s phone is new',e:'nome + \'s.'}
 ]},
 {id:'adj',g:'Gramática essencial',name:'Adjetivos',sub:'Posição, comparativos, superlativos, opostos',
 L:[
@@ -317,10 +333,17 @@ Q:[
 ]},
 ];
 
-const ORDER = ['cont','modal','pron','read','listen','base','there','nouns','objpos','adj','present','presc','past','pastv','pastc','verbs','dirs','talk'];
-const ALL = [...EXAM_MODULES, ...BASE_MODULES, ...MORE_MODULES];
+const ORDER = ['cont','modal','pron','read','listen','u11a','u11food','u11some','u11can','u11read','u12clo','u12nat','u12pref','u12like','u12much','u12read','base','there','nouns','quant','objpos','pronall','adj','comp','present','presc','past','pastv','pastc','verbs','dirs','talk'];
+EXAM_MODULES.forEach((m) => (m.unit = 13));
+const ALL = [...EXAM_MODULES, ...UNIT_MODULES, ...BASE_MODULES, ...MORE_MODULES];
 export const MODULES = ORDER.map((id) => ALL.find((m) => m.id === id));
 export const EXAM = ['cont', 'modal', 'pron', 'read', 'listen'];
+// módulos de cada ficha (para o simulado de cada unidade)
+export const UNITS = {
+  13: EXAM,
+  11: ['u11a', 'u11food', 'u11some', 'u11can', 'u11read'],
+  12: ['u12clo', 'u12nat', 'u12pref', 'u12like', 'u12much', 'u12read'],
+};
 
 /* ---- Imagens: galerias nas lições e perguntas de identificar figuras ---- */
 // gerador fixo (as opções ficam iguais no servidor e no browser)
@@ -346,4 +369,4 @@ const IMG = {
   'Plural de "tooth":': 'tooth',
   'Plural de "city":': 'city',
 };
-MODULES.forEach((m) => m.Q.forEach((q) => { q.m = m.id; if (IMG[q.q]) q.img = IMG[q.q]; }));
+MODULES.forEach((m) => m.Q.forEach((q) => { q.m = m.id; if (m.unit) q.u = m.unit; if (IMG[q.q]) q.img = IMG[q.q]; }));
