@@ -42,6 +42,59 @@ export function TownMap({ compact = false }) {
   );
 }
 
+/* ---------- mapa da Unit 14 (letras A–X, como na ficha) ----------
+   Ruas verticais em x = 100, 260, 420; horizontais em y = 160, 360.
+   Cada letra é a esquina de um quarteirão. Estás no ponto vermelho, virado para cima (norte). */
+const GX = [58, 118, 218, 278, 378, 438]; // canto esquerdo de cada caixa de letra
+const GY = [118, 178, 318, 378];
+const GL = ["ABCDEF", "GHIJKL", "MNOPQR", "STUVWX"];
+const BX = [[0, 82], [118, 242], [278, 402], [438, 520]];
+const BY = [[0, 142], [178, 342], [378, 520]];
+export const GRID_ROUTES = {
+  1: { pts: "260,500 260,160 470,160", end: "F", l: "1.ª explicação: 2.ª à direita, atravessa um cruzamento → F" },
+  2: { pts: "260,500 260,360 130,360", end: "N", l: "2.ª explicação (mais perto): 1.ª à esquerda → N" },
+};
+
+export function GridMap({ routes = false, compact = false }) {
+  const [r, setR] = useState(null);
+  const route = r && GRID_ROUTES[r];
+  return (
+    <div className={"gmap" + (compact ? " compact" : "")}>
+      <svg viewBox="0 0 520 520" role="img" aria-label="Mapa com os edifícios A a X">
+        {BY.map(([y1, y2]) =>
+          BX.map(([x1, x2]) => (
+            <rect key={x1 + "-" + y1} x={x1} y={y1} width={x2 - x1} height={y2 - y1} rx="6" className="gblk" />
+          ))
+        )}
+        {GL.map((row, ri) =>
+          [...row].map((L, ci) => {
+            const on = route?.end === L;
+            return (
+              <g key={L} className={"glet" + (on ? " on" : "")} onClick={() => speak(L)}>
+                <rect x={GX[ci]} y={GY[ri]} width="24" height="24" rx="3" />
+                <text x={GX[ci] + 12} y={GY[ri] + 17.5}>{L}</text>
+              </g>
+            );
+          })
+        )}
+        {route && <polyline key={r} points={route.pts} className="groute" />}
+        <circle cx="260" cy="500" r="9" fill="#e11d2e" stroke="#fff" strokeWidth="2" />
+        <text x="196" y="478" className="ghere">You are here</text>
+      </svg>
+      {routes && (
+        <div className="groutes">
+          {Object.entries(GRID_ROUTES).map(([k, v]) => (
+            <button key={k} className={r === k ? "on" : ""} onClick={() => setR(r === k ? null : k)}>
+              {v.l}
+            </button>
+          ))}
+        </div>
+      )}
+      {!compact && <p className="tnote">Estás no ponto vermelho, virado para cima. Toca numa letra para a ouvir.</p>}
+    </div>
+  );
+}
+
 /* ---------- conjugador ---------- */
 export function Conjugator() {
   const [q, setQ] = useState("");

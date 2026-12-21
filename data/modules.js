@@ -1,9 +1,10 @@
 /* Conteúdo das lições e perguntas.
    Os módulos do Exame 13 seguem a ficha EX13 (Unit 13 · Assessment Prep) exercício a exercício.
    Perguntas com x:true são da ficha (modo "Ficha"); as restantes são treino extra. */
-import { picQuestions, CONTAINERS, SCHOOL, PICS } from "@/components/Pictures";
+import { picQuestions, CONTAINERS, SCHOOL, PLACES, PICS } from "@/components/Pictures";
 import { MORE_MODULES } from "./more";
 import { UNIT_MODULES } from "./units";
+import { UNIT14_MODULES } from "./unit14";
 
 // marca perguntas como exercício da ficha, com a secção e a instrução original
 const X = (sec, ins, items) => items.map((q) => ({ ...q, x: true, sec, ins }));
@@ -333,14 +334,18 @@ Q:[
 ]},
 ];
 
-const ORDER = ['cont','modal','pron','read','listen','u11a','u11food','u11some','u11can','u11read','u12clo','u12nat','u12pref','u12like','u12much','u12read','base','there','nouns','quant','objpos','pronall','adj','comp','present','presc','past','pastv','pastc','verbs','dirs','talk'];
+const U14 = ['u14town','u14pics','u14prep','u14going','u14plans','u14past','u14verbs','u14dirs','u14read'];
+const ORDER = [...U14,'cont','modal','pron','read','listen','u11a','u11food','u11some','u11can','u11read','u12clo','u12nat','u12pref','u12like','u12much','u12read','base','there','nouns','quant','objpos','pronall','adj','comp','present','presc','past','pastv','pastc','verbs','dirs','talk'];
 EXAM_MODULES.forEach((m) => (m.unit = 13));
-const ALL = [...EXAM_MODULES, ...UNIT_MODULES, ...BASE_MODULES, ...MORE_MODULES];
+const ALL = [...UNIT14_MODULES, ...EXAM_MODULES, ...UNIT_MODULES, ...BASE_MODULES, ...MORE_MODULES];
 export const MODULES = ORDER.map((id) => ALL.find((m) => m.id === id));
-export const EXAM = ['cont', 'modal', 'pron', 'read', 'listen'];
+// exame que estás a preparar agora (a ficha mais recente)
+export const EXAM = U14;
+export const CURRENT_UNIT = 14;
 // módulos de cada ficha (para o simulado de cada unidade)
 export const UNITS = {
-  13: EXAM,
+  14: U14,
+  13: ['cont', 'modal', 'pron', 'read', 'listen'],
   11: ['u11a', 'u11food', 'u11some', 'u11can', 'u11read'],
   12: ['u12clo', 'u12nat', 'u12pref', 'u12like', 'u12much', 'u12read'],
 };
@@ -355,6 +360,7 @@ byId('read').L[1].gal = SCHOOL;
 // no treino há também "ver a figura → escolher" e "ouvir → escolher a figura"
 byId('cont').Q.push(...picQuestions(CONTAINERS, seeded(13)).filter((q) => q.t !== 'type'));
 byId('read').Q.push(...picQuestions(SCHOOL, seeded(7)));
+byId('u14pics').Q.push(...picQuestions(PLACES, seeded(14)).filter((q) => q.t !== 'type'));
 
 // imagem de apoio em perguntas que já existiam
 const IMG = {

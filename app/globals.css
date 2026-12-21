@@ -450,3 +450,21 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:0 0 40px}
   .pill.fire{display:none}
   .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* ---------- mapa A–X da Unit 14 ---------- */
+.gmap{margin:16px auto;max-width:440px;border-radius:18px;border:1px solid var(--line);background:#3a3f55;overflow:hidden}
+.gmap.compact{max-width:320px}
+.gmap svg{display:block;width:100%;height:auto}
+.gblk{fill:var(--bg2);stroke:rgba(255,255,255,.25);stroke-width:1.5}
+:root[data-theme=light] .gblk{fill:#fff;stroke:#1d2340}
+.glet{cursor:pointer}
+.glet rect{fill:#fff;stroke:#1d2340;stroke-width:1.5}
+.glet text{font:900 16px Nunito,sans-serif;text-anchor:middle;fill:#1d2340}
+.glet.on rect{fill:var(--yel)}
+.groute{fill:none;stroke:var(--yel);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:900;stroke-dashoffset:900;animation:gdraw 2.2s ease forwards}
+@keyframes gdraw{to{stroke-dashoffset:0}}
+.ghere{font:900 15px Nunito,sans-serif;fill:#e11d2e;stroke:#fff;stroke-width:3px;paint-order:stroke}
+.groutes{display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--glass)}
+.groutes button{text-align:left;font-weight:800;font-size:13.5px;padding:8px 12px;border-radius:12px;background:var(--glass2);border:1px solid var(--line);color:var(--ink)}
+.groutes button.on{border-color:var(--yel);background:color-mix(in srgb,var(--yel) 22%,transparent)}
+.gmap .tnote{background:var(--glass);color:var(--mut);padding:8px 12px}

@@ -237,11 +237,24 @@ export const PICS = {
   socks: { pt: "meias", e: "🧦" },
   cap: { pt: "boné", e: "🧢" },
   boots: { pt: "botas", e: "👢" },
+  // Unit 14: lugares da cidade
+  "train station": { pt: "estação de comboios", e: "🚉" },
+  "café": { pt: "café / pastelaria", e: "☕" },
+  school: { pt: "escola", e: "🏫" },
+  cinema: { pt: "cinema", e: "🎬" },
+  "sports centre": { pt: "pavilhão / centro desportivo", e: "🏟️" },
+  "post office": { pt: "correios", e: "🏤" },
+  bank: { pt: "banco", e: "🏦" },
+  factory: { pt: "fábrica", e: "🏭" },
+  "bus stop": { pt: "paragem de autocarro", e: "🚏" },
+  supermarket: { pt: "supermercado", e: "🛒" },
+  castle: { pt: "castelo", e: "🏰" },
 };
 
 export const CONTAINERS = ["bottle", "jar", "can", "tin", "packet", "jug", "carton", "box", "tube", "tub", "bowl"];
 export const FOOD = ["tomatoes", "oranges", "carrots", "eggplant", "cereal", "grapes", "chicken", "cabbage", "eggs", "pie", "orange juice", "pizza", "melon", "cheese", "honey", "milk", "butter", "ice cream", "soup", "fish", "banana"];
 export const CLOTHES = ["hat", "shirt", "jeans", "trainers", "T-shirt", "coat", "top", "dress", "scarf", "gloves", "socks", "cap", "boots"];
+export const PLACES = ["train station", "library", "café", "school", "cinema", "sports centre", "post office", "bank", "factory", "bus stop", "supermarket", "castle"];
 export const SCHOOL = ["book", "pencil", "ruler", "crayons", "school bag", "lunch box", "desk", "chair", "white board", "marker", "computer", "keyboard", "slide", "library"];
 
 export function Pic({ k, size = 64, className = "" }) {

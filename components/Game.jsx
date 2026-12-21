@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MODULES, EXAM, UNITS } from "@/data/modules";
+import { MODULES, EXAM, UNITS, CURRENT_UNIT } from "@/data/modules";
 import { loadState, saveState, shuffle, speak, qKey } from "@/lib/utils";
 import { Ring, SvgDefs, confetti } from "@/lib/fx";
 import Quiz from "./Quiz";
 import { Pic, Gallery, findPic } from "./Pictures";
-import { Conjugator, TownMap } from "./Tools";
+import { Conjugator, TownMap, GridMap } from "./Tools";
 import { Speaker, BusLogo, BusPicture, Sun, Moon, Flame, Bolt, Arrow } from "./Icons";
 
 const XP_PER_LEVEL = 150;
@@ -17,9 +17,9 @@ const isExam = (id) => EXAM.includes(id);
 const score = (best, id) => Math.max(best[id] || 0, best[id + ":f"] || 0);
 
 const SECTIONS = [
-  { k: "A", t: "Vocabulário", d: "Containers: escrever o nome debaixo da figura e completar frases.", ids: ["cont"] },
-  { k: "B", t: "Gramática", d: "must / mustn't / have to / don't have to (35 frases) e pronomes (27 perguntas).", ids: ["modal", "pron"] },
-  { k: "C", t: "Reading e Listening", d: "A day at school (True/False, lacunas) e Missing a class (áudio).", ids: ["read", "listen"] },
+  { k: "A", t: "Vocabulário", d: "Places in town: onde se faz o quê, nomes compostos, ortografia, True/False, 12 figuras e definições.", ids: ["u14town", "u14pics"] },
+  { k: "B", t: "Gramática", d: "Preposições de movimento, be going to, planos do Tom, diálogo Rosie/Sara e past simple (textos e tabelas de irregulares).", ids: ["u14prep", "u14going", "u14plans", "u14past", "u14verbs"] },
+  { k: "C", t: "Directions e Reading", d: "Encontrar os correios no mapa A–X e Choosing a conference venue (True/False e discussão).", ids: ["u14dirs", "u14read"] },
 ];
 
 export default function Game() {
@@ -70,13 +70,13 @@ export default function Game() {
 
   const missList = Object.values(state.miss || {}).map((x) => x.q);
 
-  /* mode: train (10 aleatórias) · ficha (exercícios do EX13 por ordem) · exam (simulado) · errors · custom */
+  /* mode: train (10 aleatórias) · ficha (exercícios da ficha por ordem) · exam (simulado) · errors · custom */
   const startQuiz = (id, mode = "train", list) => {
     let questions;
     let title;
     if (mode === "exam") {
       questions = [];
-      const unit = id || 13;
+      const unit = id || CURRENT_UNIT;
       const per = Math.ceil(30 / UNITS[unit].length);
       UNITS[unit].forEach((k) => shuffle(byId(k).Q.filter((q) => q.x)).slice(0, per).forEach((q) => questions.push(q)));
       questions = shuffle(questions);
@@ -93,7 +93,7 @@ export default function Game() {
         questions = m.Q.filter((q) => q.x);
         title = "Ficha Unit " + m.unit + " · " + m.name;
       } else {
-        questions = m.gen ? m.gen() : pickQs(m, 10, id === "cont" ? 3 : id === "read" ? 2 : 0);
+        questions = m.gen ? m.gen() : pickQs(m, 10, id === "cont" || id === "u14pics" ? 3 : id === "read" ? 2 : 0);
         title = m.name;
       }
     }
@@ -152,21 +152,21 @@ export default function Game() {
           <section className="hero">
             <div className="wrap">
               <div>
-                <span className="eyebrow"><span className="dot" /> Inglês · Units 11, 12 e 13 · Assessment Prep</span>
+                <span className="eyebrow"><span className="dot" /> Inglês · Units 11 a 14 · Assessment Prep</span>
                 <h1>
                   Aprende inglês<br />
                   <span className="grad-text">e passa nos exames.</span>
                 </h1>
                 <p>
                   Cada paragem tem uma lição curta com áudio, um treino com ajudas e, nas do exame,
-                  a <b>Ficha</b> da Unit 11, 12 ou 13: os mesmos exercícios das tuas fichas, pela mesma ordem. Quando
+                  a <b>Ficha</b> da Unit 11, 12, 13 ou 14: os mesmos exercícios das tuas fichas, pela mesma ordem. Quando
                   erras, a pergunta volta no fim da ronda e fica guardada para reveres.
                 </p>
                 <div className="cta-row">
                   <button className="big" onClick={() => go({ name: "learn", id: nextUp.id })}>
                     Continuar: {nextUp.name} <Arrow />
                   </button>
-                  <button className="ghost" onClick={() => startQuiz(13, "exam")}>Simulado Unit 13</button>
+                  <button className="ghost" onClick={() => startQuiz(CURRENT_UNIT, "exam")}>Simulado Unit {CURRENT_UNIT}</button>
                   {missList.length > 0 && (
                     <button className="ghost warn" onClick={() => startQuiz(null, "errors")}>
                       🔁 Rever os meus erros ({missList.length})
@@ -198,7 +198,7 @@ export default function Game() {
           </section>
 
           <section className="wrap examinfo">
-            <h2>Como é o Exame 13</h2>
+            <h2>Como é o Exame {CURRENT_UNIT}</h2>
             <div className="secgrid">
               {SECTIONS.map((s) => {
                 const p = Math.round(s.ids.reduce((a, id) => a + Math.min(score(state.best, id), 100), 0) / s.ids.length);
@@ -432,7 +432,7 @@ function Lesson({ module: m, onBack, onPlay }) {
       {m.P && (
         <>
           <button className="listen" onClick={() => speak(m.P)}>
-            <Speaker /> Ouvir o {m.id === "listen" ? "diálogo" : "texto"} completo
+            <Speaker /> Ouvir o {m.id === "listen" || m.audio ? "diálogo" : "texto"} completo
           </button>
           <button className="listen" onClick={() => speak(m.P, 0.65)}>🐢 Devagar</button>
           <button className="listen ghosty" onClick={() => window.speechSynthesis?.cancel()}>■ Parar</button>
@@ -457,7 +457,7 @@ function Lesson({ module: m, onBack, onPlay }) {
         <h3>{l.h}</h3>
         {/* conteúdo estático das lições (HTML escrito por nós) */}
         <div className="lp" dangerouslySetInnerHTML={{ __html: l.p }} />
-        {l.map && <TownMap />}
+        {l.map && (l.map === "grid" ? <GridMap routes /> : <TownMap />)}
         {l.gal && (
           <>
             <h4 className="gal-h">🖼️ Identifica as figuras <span>toca em cada cartão</span></h4>

@@ -6,7 +6,7 @@ import { canon, checkText, correctText, gapsOf, shuffle, speak } from "@/lib/uti
 import { Ring, blip, confetti } from "@/lib/fx";
 import { Speaker, Arrow } from "./Icons";
 import { Pic, PICS } from "./Pictures";
-import { TownMap } from "./Tools";
+import { TownMap, GridMap } from "./Tools";
 
 const WRITE = ["type", "gap", "order"];
 
@@ -110,7 +110,7 @@ export default function Quiz({ title, mode, questions, onBack, onAgain, onAnswer
 
         {mod?.P && <Context m={mod} open={showText} setOpen={setShowText} result={result} />}
 
-        {q.map && <TownMap compact />}
+        {q.map && (q.map === "grid" ? <GridMap compact /> : <TownMap compact />)}
 
         <div className="qwrap" key={i}>
           {["mc", "listen", "pic", "picpick"].includes(q.t) && (
@@ -165,7 +165,7 @@ export default function Quiz({ title, mode, questions, onBack, onAgain, onAnswer
 
 /* texto do reading / diálogo do listening sempre à mão durante as perguntas */
 function Context({ m, open, setOpen, result }) {
-  if (m.id === "listen") {
+  if (m.id === "listen" || m.audio) {
     return (
       <div className="ctx">
         <button className="listen sm" onClick={() => speak(m.P, 0.85)}><Speaker /> Ouvir o diálogo</button>
